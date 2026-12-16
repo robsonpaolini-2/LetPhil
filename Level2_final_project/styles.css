@@ -1,0 +1,795 @@
+/* =========================================================
+   MY BOOKS — styles.css
+   Shared by: index.html, wishlist.html, contact.html
+
+   Index:
+   1. Design tokens (colors, spacing, fonts) + light/dark themes
+   2. Base / reset
+   3. Layout helpers
+   4. Header & navigation
+   5. Buttons & form fields
+   6. Cards & sections
+   7. Book grid & book card
+   8. Footer
+   9. Utilities
+   10. Responsive (mobile)
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. DESIGN TOKENS
+   All colors live in CSS variables. Changing theme = swapping
+   these values. The rest of the file never uses raw colors.
+   --------------------------------------------------------- */
+:root {
+  /* Light theme (default) */
+  --color-bg: #f7f6f3;
+  --color-surface: #ffffff;
+  --color-surface-alt: #efede8;
+  --color-text: #1f1d1a;
+  --color-text-muted: #6b665e;
+  --color-border: #e2dfd8;
+  --color-primary: #2f5d50;        /* deep green, "library" feel */
+  --color-primary-hover: #244a40;
+  --color-primary-text: #ffffff;
+  --color-saved-bg: #e3efe9;
+  --color-saved-text: #2f5d50;
+  --color-focus: #4d8f7d;
+  --color-error: #b3261e;
+  --color-error-bg: #fbe9e7;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shapes */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --container-width: 1120px;
+  --transition: 0.2s ease;
+}
+
+/* Dark theme values (used in two places below) */
+:root[data-theme="dark"] {
+  --color-bg: #121412;
+  --color-surface: #1b1e1c;
+  --color-surface-alt: #242826;
+  --color-text: #ecebe7;
+  --color-text-muted: #a3a09a;
+  --color-border: #2e3330;
+  --color-primary: #6fb8a2;
+  --color-primary-hover: #8cc9b6;
+  --color-primary-text: #0f1a16;
+  --color-saved-bg: #1f3a32;
+  --color-saved-text: #9fd6c4;
+  --color-focus: #8cc9b6;
+  --color-error: #f2b8b5;
+  --color-error-bg: #3a1f1d;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/*
+  If the user has NOT chosen a theme manually (no data-theme on <html>),
+  follow the operating system setting automatically.
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #121412;
+    --color-surface: #1b1e1c;
+    --color-surface-alt: #242826;
+    --color-text: #ecebe7;
+    --color-text-muted: #a3a09a;
+    --color-border: #2e3330;
+    --color-primary: #6fb8a2;
+    --color-primary-hover: #8cc9b6;
+    --color-primary-text: #0f1a16;
+    --color-saved-bg: #1f3a32;
+    --color-saved-text: #9fd6c4;
+    --color-focus: #8cc9b6;
+    --color-error: #f2b8b5;
+    --color-error-bg: #3a1f1d;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   2. BASE / RESET
+   --------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;        /* keeps the footer at the bottom */
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+}
+
+/* Visible keyboard focus everywhere (accessibility) */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+
+/* ---------------------------------------------------------
+   3. LAYOUT HELPERS
+   --------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin-inline: auto;           /* centers horizontally */
+  padding-inline: var(--space-5);
+}
+
+main.container {
+  flex: 1;                       /* fills space so footer sits at bottom */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block: var(--space-6) var(--space-7);
+}
+
+
+/* ---------------------------------------------------------
+   4. HEADER & NAVIGATION
+   --------------------------------------------------------- */
+.site-header {
+  position: sticky;              /* stays on top while scrolling */
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 68px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+/* Groups the nav links and the theme button on the right */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.main-nav {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.main-nav a {
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.main-nav a:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+}
+
+/* Current page link */
+.main-nav a[aria-current="page"] {
+  color: var(--color-primary);
+  background-color: var(--color-saved-bg);
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.theme-toggle:hover {
+  background-color: var(--color-surface-alt);
+}
+
+/* Light mode shows the moon; dark mode shows the sun */
+.icon-sun { display: none; }
+.icon-moon { display: block; }
+
+:root[data-theme="dark"] .icon-sun { display: block; }
+:root[data-theme="dark"] .icon-moon { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-sun { display: block; }
+  :root:not([data-theme="light"]) .icon-moon { display: none; }
+}
+
+
+/* ---------------------------------------------------------
+   5. BUTTONS & FORM FIELDS
+   --------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition), border-color var(--transition),
+              color var(--transition), transform var(--transition);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.btn-outline {
+  background-color: transparent;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn-outline:hover {
+  background-color: var(--color-saved-bg);
+}
+
+.btn-saved {
+  background-color: var(--color-saved-bg);
+  color: var(--color-saved-text);
+}
+
+/* Little check mark before "Saved" */
+.btn-saved::before {
+  content: "✓";
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-saved-bg);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+select.input {
+  cursor: pointer;
+}
+
+
+/* ---------------------------------------------------------
+   6. CARDS & SECTIONS
+   --------------------------------------------------------- */
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3rem);  /* scales with screen width */
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Section titles (Search results, Recommended books) */
+main h2 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+}
+
+/* Search panel: narrower than full width, like the sketch */
+.search-panel {
+  max-width: 760px;
+}
+
+/*
+  Shared by both forms:
+  row 1 = label (full width)
+  row 2 = field | button
+*/
+.inline-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+}
+
+.inline-form .field-label {
+  grid-column: 1 / -1;               /* label spans the full row */
+}
+
+.recommend-panel .inline-form {
+  margin-top: var(--space-5);
+}
+
+/* Empty paragraphs/divs (filled by JS later) take no space */
+#search-results,
+#recommend-status {
+  color: var(--color-text-muted);
+  margin-top: var(--space-2);
+}
+
+#search-results:empty,
+#recommend-status:empty,
+#search-grid:empty,
+#recommend-results:empty {
+  display: none;
+}
+
+#search-grid,
+#recommend-results {
+  margin-top: var(--space-5);
+}
+
+
+/* ---------------------------------------------------------
+   7. BOOK GRID & BOOK CARD
+   auto-fill + minmax = as many columns as fit, each at least 200px.
+   That alone makes the grid responsive: 4 → 3 → 2 → 1 columns.
+   --------------------------------------------------------- */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-5);
+}
+
+.book-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.book-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.book-cover {
+  aspect-ratio: 2 / 3;               /* standard book proportion */
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-alt);
+  font-size: 2.5rem;
+}
+
+/* Real cover images (added later by JS) fill the box */
+.book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.book-info {
+  flex: 1;                           /* pushes the button to the bottom */
+  text-align: center;
+}
+
+.book-title {
+  font-size: 1rem;
+  font-weight: 600;
+  /* Limit long titles to 2 lines with "…" */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.book-meta {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+.btn-wishlist {
+  width: 100%;
+}
+
+/* Disabled / loading buttons */
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn.is-loading {
+  cursor: progress;
+}
+
+/* Quiet button (Remove) */
+.btn-ghost {
+  background-color: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.btn-ghost:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
+  background-color: var(--color-error-bg);
+}
+
+
+/* ---------------------------------------------------------
+   7b. WISHLIST PAGE
+   --------------------------------------------------------- */
+/* "2 saved · 0 read · 2 unread" */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+}
+
+.stat-number {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Read / Unread label on the card */
+.status-badge {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.status-unread {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+
+.status-read {
+  background-color: var(--color-saved-bg);
+  color: var(--color-saved-text);
+}
+
+/* Read books look slightly faded */
+.book-card.is-read .book-cover {
+  opacity: 0.55;
+}
+
+/* Two buttons stacked: Mark read / Remove */
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Message when the wishlist is empty */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-6);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.empty-icon {
+  font-size: 3rem;
+}
+
+
+/* ---------------------------------------------------------
+   7c. CONTACT PAGE
+   --------------------------------------------------------- */
+.contact-panel {
+  max-width: 640px;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+textarea.input {
+  resize: vertical;      /* user can only make it taller */
+  min-height: 140px;
+}
+
+/* Invalid field (set by contact.js) */
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px var(--color-error-bg);
+}
+
+.field-error {
+  font-size: 0.85rem;
+  color: var(--color-error);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.btn-submit {
+  align-self: center;
+  min-width: 220px;
+}
+
+/* Message after submit */
+.form-status {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-weight: 500;
+}
+
+.form-status:empty {
+  display: none;
+}
+
+.form-status.is-success {
+  background-color: var(--color-saved-bg);
+  color: var(--color-saved-text);
+}
+
+.form-status.is-error {
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+
+/* ---------------------------------------------------------
+   8. FOOTER
+   --------------------------------------------------------- */
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  padding-block: var(--space-5);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+
+/* ---------------------------------------------------------
+   9. UTILITIES
+   --------------------------------------------------------- */
+/*
+  Make the HTML "hidden" attribute always win.
+  Without this, a rule like .book-grid { display: grid } would show it anyway.
+*/
+[hidden] {
+  display: none !important;
+}
+
+/* Hidden on screen, but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   10. RESPONSIVE (mobile-first tweaks)
+   --------------------------------------------------------- */
+
+/* Tablets and below */
+@media (max-width: 768px) {
+  .container {
+    padding-inline: var(--space-4);
+  }
+
+  .card {
+    padding: var(--space-5);
+  }
+
+  .search-panel,
+  .contact-panel {
+    max-width: none;
+  }
+}
+
+/* Phones */
+@media (max-width: 560px) {
+  /* Header: logo on top, nav below */
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+
+  .header-right {
+    justify-content: space-between;
+  }
+
+  /* Forms stack: field above, full-width button below */
+  .inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-primary,
+  .btn-submit {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .stat {
+    flex: 1;
+    justify-content: center;
+    padding-inline: var(--space-3);
+  }
+
+  /* Two small book cards per row on phones */
+  .book-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .book-card {
+    padding: var(--space-3);
+  }
+
+  .book-card .btn {
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.85rem;
+    white-space: normal;
+  }
+}
